@@ -10,64 +10,67 @@
 <style>
   :root {
     --pico-font-family: "Segoe UI", system-ui, sans-serif;
-    --pico-font-size: .88rem;
-    --pico-line-height: 1.4;
-    --pico-typography-spacing-vertical: .65rem;
-    --pico-nav-element-spacing-vertical: .3rem;
-    --pico-nav-element-spacing-horizontal: .55rem;
+    --pico-font-size: .92rem;
+    --pico-line-height: 1.45;
+    --pico-typography-spacing-vertical: .7rem;
+    --pico-nav-element-spacing-vertical: .35rem;
+    --pico-nav-element-spacing-horizontal: .6rem;
     --pico-border-radius: 8px;
-    --pico-form-element-spacing-vertical: .4rem;
-    --pico-form-element-spacing-horizontal: .7rem;
+    --pico-form-element-spacing-vertical: .5rem;
+    --pico-form-element-spacing-horizontal: .8rem;
   }
   main.container { max-width: 62rem; }
+  /* sticky-шапка перекрывает якоря, поэтому у целей перехода нужен отступ сверху */
+  main [id] { scroll-margin-top: 3.2rem; }
   /* длинные имена БД, пути бэкапов и вывод pg_restore не должны рвать сетку */
   main, .card, .hint, .badge, .banner { overflow-wrap: break-word; }
   td, th { overflow-wrap: anywhere; }
   /* author rules beat the UA [hidden] rule, so the pill would show up empty */
   [hidden] { display: none !important; }
   .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem;
-            flex-wrap: wrap; margin-bottom: .9rem; }
+            flex-wrap: wrap; margin-bottom: .9rem; position: sticky; top: 0; z-index: 10;
+            background: var(--pico-background-color); padding: .45rem 0; }
   .toolbar nav { display: flex; gap: .7rem; }
-  .toolbar a { font-size: .82rem; }
-  .logo { display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 600;
+  .toolbar a { font-size: .85rem; }
+  .logo { display: inline-flex; align-items: center; gap: .5rem; font-size: 1rem; font-weight: 600;
           color: var(--pico-color); text-decoration: none; }
-  .logo svg { width: 24px; height: 24px; flex: none; }
+  .logo svg { width: 26px; height: 26px; flex: none; }
   .card { background: var(--pico-card-background-color); border: 1px solid var(--pico-card-border-color);
-          border-radius: var(--pico-border-radius); padding: .9rem 1.1rem; margin-bottom: .8rem; }
-  h1, .card h2, section h2 { font-size: .95rem; margin: 0 0 .5rem; }
-  .badge, .status-pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem;
-          padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--pico-card-border-color); }
+          border-radius: var(--pico-border-radius); padding: 1rem 1.2rem; margin-bottom: .9rem; }
+  h1, .card h2, section h2 { font-size: 1rem; margin: 0 0 .55rem; }
+  .badge, .status-pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem;
+          padding: .12rem .55rem; border-radius: 999px; border: 1px solid var(--pico-card-border-color); }
   .badge.info, .status-pill.ok { color: #6fce9f; border-color: #2c5c48; background: #141d18; }
   .badge.warn, .status-pill.run { color: #f0b45c; border-color: #4a3b21; background: #211c13; }
   .badge.danger, .status-pill.fail { color: #e2656b; border-color: #432224; background: #211516; }
   .badge.muted { color: var(--pico-muted-foreground); }
   .banner, .alert { border: 1px solid var(--pico-card-border-color); border-radius: var(--pico-border-radius);
-          padding: .55rem .8rem; margin-bottom: .8rem; font-size: .85rem; }
+          padding: .6rem .9rem; margin-bottom: .9rem; font-size: .86rem; }
   .alert.err, .banner { color: #e2656b; border-color: #432224; background: #211516; }
   .alert.ok { color: #6fce9f; border-color: #2c5c48; background: #141d18; }
   .alert.warn { color: #f0b45c; border-color: #4a3b21; background: #211c13; }
-  .hint { font-size: .78rem; color: var(--pico-muted-foreground); margin-bottom: .5rem; }
+  .hint { font-size: .82rem; color: var(--pico-muted-foreground); margin-bottom: .55rem; }
   .hint.warn { color: #e2656b; font-weight: 600; }
-  .row { display: grid; grid-template-columns: 200px 1fr; gap: .4rem .8rem; align-items: center; margin-bottom: .4rem; }
-  .row label { font-weight: 600; font-size: .82rem; }
-  .row label small { display: block; font-weight: 400; color: var(--pico-muted-foreground); font-size: .72rem; }
-  .actions { display: flex; gap: .6rem; align-items: center; margin-top: .8rem; }
-  .ghost { display: inline-block; font-size: .8rem; padding: .35rem .7rem; border-radius: var(--pico-border-radius);
+  .row { display: grid; grid-template-columns: 210px 1fr; gap: .5rem .9rem; align-items: center; margin-bottom: .5rem; }
+  .row label { font-weight: 600; font-size: .85rem; }
+  .row label small { display: block; font-weight: 400; color: var(--pico-muted-foreground); font-size: .76rem; }
+  .actions { display: flex; gap: .7rem; align-items: center; margin-top: .9rem; }
+  .ghost { display: inline-block; font-size: .84rem; padding: .4rem .8rem; border-radius: var(--pico-border-radius);
            border: 1px solid var(--pico-card-border-color); color: var(--pico-color); text-decoration: none; }
-  .log { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; line-height: 1.4;
-         white-space: pre-wrap; overflow-wrap: anywhere; max-height: 400px; overflow: auto; margin: 0; }
+  .log { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; line-height: 1.45;
+         white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; margin: 0; }
   .log.error { color: #e2656b; }
   .log.success { color: #6fce9f; }
   .log.running { color: #f0b45c; }
-  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor;
+  .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor;
              border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite;
-             vertical-align: -2px; margin-right: .3rem; }
+             vertical-align: -2px; margin-right: .35rem; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .steps { list-style: none; margin: 0 0 .6rem; padding: 0; }
-  .steps li { display: flex; align-items: center; gap: .45rem; padding: .25rem 0; font-size: .8rem;
+  .steps { list-style: none; margin: 0 0 .7rem; padding: 0; }
+  .steps li { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; font-size: .84rem;
               color: var(--pico-muted-foreground); }
-  .steps li .n { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-                 font-size: .66rem; border: 1px solid var(--pico-card-border-color); flex: none; }
+  .steps li .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+                 font-size: .7rem; border: 1px solid var(--pico-card-border-color); flex: none; }
   .steps li.done .n { background: #14342a; border-color: #2c5c48; color: #6fce9f; }
   .steps li.done { color: var(--pico-color); }
 </style>
