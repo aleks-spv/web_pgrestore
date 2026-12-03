@@ -10,8 +10,8 @@ Scenario B: THE BUG — browser lost the session cookie, only the dedicated
 Scenario C: forged POST with no token / wrong token must still be 400.
 """
 import os
-import sys
 import re
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -20,7 +20,7 @@ os.environ.setdefault("AUTH_USER", "admin")
 os.environ.setdefault("AUTH_PASS", "secret")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "0")
 
-from web_pgrestore import create_app  # noqa: E402
+from web_pgrestore import create_app
 
 CSRF_COOKIE = "_csrf_token"
 

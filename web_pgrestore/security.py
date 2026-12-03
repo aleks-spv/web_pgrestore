@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import functools
 import hmac
+import logging
 import secrets
 import time
 from urllib.parse import urlparse
@@ -20,6 +21,8 @@ from flask import (
 )
 
 from .config import Config
+
+logger = logging.getLogger(__name__)
 
 
 def get_cfg() -> Config:
@@ -58,9 +61,8 @@ def enforce_open_mode_guard(cfg: Config) -> None:
     if cfg.ALLOW_UNAUTHENTICATED:
         return
     raise RuntimeError(
-        "AUTH_USER/AUTH_PASS are empty and APP_HOST=%r is not loopback. "
+        f"AUTH_USER/AUTH_PASS are empty and APP_HOST={cfg.APP_HOST!r} is not loopback. "
         "Set credentials in .env/Settings, or set ALLOW_UNAUTHENTICATED=1."
-        % (cfg.APP_HOST,)
     )
 
 
@@ -183,11 +185,13 @@ def _origin_matches(origin: str) -> bool:
         if "://" not in allowed:
             allowed = f"{request.scheme}://{allowed}"
         other = urlparse(allowed)
-        if other.scheme == parsed.scheme and other.netloc:
-            if _strip_default_port(other.scheme, other.netloc) == _strip_default_port(
-                parsed.scheme, parsed.netloc
-            ):
-                return True
+        if (
+            other.scheme == parsed.scheme
+            and other.netloc
+            and _strip_default_port(other.scheme, other.netloc)
+            == _strip_default_port(parsed.scheme, parsed.netloc)
+        ):
+            return True
     return False
 
 
@@ -283,7 +287,7 @@ def login_required_api():
     path = request.path
     if path in {"/login", "/logout", "/health", "/favicon.ico"}:
         return None
-    if path.startswith("/api/") or path.startswith("/restore") or path.startswith("/settings"):
+    if path.startswith(("/api/", "/restore", "/settings")):
         return jsonify({"error": "Unauthorized"}), 401
     return redirect(url_for("auth.login"))
 
@@ -368,8 +372,10 @@ def rate_limited(
             try:
                 if not get_cfg().RATE_LIMIT_ENABLED:
                     return func(*args, **kwargs)
-            except Exception:
-                pass
+            except (RuntimeError, KeyError) as exc:
+                logger.warning(
+                    "rate limit config unavailable (%s); rate limiting still applied", exc
+                )
             if methods is not None and request.method.upper() not in methods:
                 return func(*args, **kwargs)
             ip = request.remote_addr or "unknown"

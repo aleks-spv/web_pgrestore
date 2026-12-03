@@ -15,8 +15,8 @@ from flask import (
 
 from ..security import (
     check_login,
-    rotate_csrf_token,
     rate_limited,
+    rotate_csrf_token,
     session_valid,
 )
 

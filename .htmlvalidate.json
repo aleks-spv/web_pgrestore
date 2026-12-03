@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "valid-id": "off",
+    "input-attributes": "off"
+  }
+}

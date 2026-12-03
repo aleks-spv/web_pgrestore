@@ -137,7 +137,7 @@ class Config:
         setattr(self, key, value)
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         load_dotenv(ENV_PATH)
         secret = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
         return cls(

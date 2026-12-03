@@ -4,44 +4,42 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
-import threading
 import unittest
 from pathlib import Path
-from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from web_pgrestore import create_app  # noqa: E402
-from web_pgrestore.config import Config, update_env_file  # noqa: E402
-from web_pgrestore.jobs import JobManager, manager  # noqa: E402
-from web_pgrestore.restore import (  # noqa: E402
+from web_pgrestore import create_app
+from web_pgrestore.config import Config, update_env_file
+from web_pgrestore.jobs import JobManager, manager
+from web_pgrestore.restore import (
     is_valid_dbname,
     list_backups,
     resolve_backup_path,
 )
-from web_pgrestore.security import enforce_open_mode_guard  # noqa: E402
+from web_pgrestore.security import enforce_open_mode_guard
 
 
 def make_cfg(**kwargs) -> Config:
-    base = dict(
-        PGHOST="/tmp",
-        PGPORT=5432,
-        PGUSER="postgres",
-        PGPASSWORD="",
-        BACKUP_ROOT="/mnt/backups/dump",
-        DEFAULT_OWNER="usr1cv8",
-        AUTH_USER="",
-        AUTH_PASS="",
-        FLASK_SECRET_KEY="test-secret",
-        APP_HOST="127.0.0.1",
-        APP_PORT=5000,
-        SUBPROCESS_TIMEOUT=30,
-        MAX_CONCURRENT_RESTORES=2,
-        TRUST_PROXY=False,
-        ALLOW_UNAUTHENTICATED=False,
-        RATE_LIMIT_ENABLED=False,
-    )
+    base = {
+        "PGHOST": "/tmp",
+        "PGPORT": 5432,
+        "PGUSER": "postgres",
+        "PGPASSWORD": "",
+        "BACKUP_ROOT": "/mnt/backups/dump",
+        "DEFAULT_OWNER": "usr1cv8",
+        "AUTH_USER": "",
+        "AUTH_PASS": "",
+        "FLASK_SECRET_KEY": "test-secret",
+        "APP_HOST": "127.0.0.1",
+        "APP_PORT": 5000,
+        "SUBPROCESS_TIMEOUT": 30,
+        "MAX_CONCURRENT_RESTORES": 2,
+        "TRUST_PROXY": False,
+        "ALLOW_UNAUTHENTICATED": False,
+        "RATE_LIMIT_ENABLED": False,
+    }
     base.update(kwargs)
     return Config(**base)
 

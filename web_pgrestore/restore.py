@@ -1,6 +1,7 @@
 """Restore pipeline: path validation + terminate/drop/create/pg_restore."""
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import subprocess
@@ -135,16 +136,14 @@ def run_pg_restore(cfg: Config, backup_path: str, dbname: str) -> tuple[int, str
             pg_proc = subprocess.run(
                 cmd,
                 stdin=gzip_proc.stdout,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
+                capture_output=True,
+                check=False,
                 timeout=timeout,
                 env=env,
             )
         except Exception:
-            try:
+            with contextlib.suppress(OSError):  # process may already be gone
                 gzip_proc.kill()
-            except Exception:
-                pass
             raise
         finally:
             if gzip_proc.stdout is not None:
@@ -155,11 +154,9 @@ def run_pg_restore(cfg: Config, backup_path: str, dbname: str) -> tuple[int, str
         finally:
             try:
                 gzip_proc.wait(timeout=5)
-            except Exception:
-                try:
+            except subprocess.TimeoutExpired:
+                with contextlib.suppress(OSError):  # process may already be gone
                     gzip_proc.kill()
-                except Exception:
-                    pass
         err = pg_proc.stderr.decode(errors="replace")
         if gzip_stderr:
             err = (err + "\n" + gzip_stderr.decode(errors="replace")).strip()
@@ -169,6 +166,7 @@ def run_pg_restore(cfg: Config, backup_path: str, dbname: str) -> tuple[int, str
     result = subprocess.run(
         cmd,
         capture_output=True,
+        check=False,
         timeout=timeout,
         env=env,
     )

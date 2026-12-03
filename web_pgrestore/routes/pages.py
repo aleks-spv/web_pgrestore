@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import datetime
+import decimal
 import json
 import os
 import re
-import decimal
 from contextlib import closing
 from pathlib import Path
 
@@ -19,9 +19,9 @@ from flask import (
     request,
 )
 
-from ..config import ROOT, EDITABLE_KEYS
 from ..config import (
     BOOL_KEYS,
+    EDITABLE_KEYS,
     INT_KEYS,
     SECRET_KEYS,
     update_env_file,
@@ -66,7 +66,7 @@ _AUDIT_LOG_RE = re.compile(
     r"^(?P<ts>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{1,6})\s+"
     r"(?P<level>\S+)\s+"
     r"(?P<payload>.*)$",
-    re.S,
+    re.DOTALL,
 )
 
 

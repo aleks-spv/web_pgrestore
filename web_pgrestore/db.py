@@ -1,12 +1,15 @@
 """PostgreSQL helpers (psycopg2, no ORM)."""
 from __future__ import annotations
 
+import logging
 from contextlib import closing
 
 import psycopg2
 from psycopg2 import sql
 
 from .config import Config
+
+logger = logging.getLogger(__name__)
 
 
 def get_conn(cfg: Config, dbname: str = "postgres"):
@@ -54,7 +57,8 @@ def get_database_owner(cfg: Config, dbname: str, conn=None) -> str | None:
         )
         row = cur.fetchone()
         return row[0] if row else None
-    except Exception:
+    except psycopg2.Error as exc:
+        logger.warning("get_database_owner(%s) failed: %s", dbname, exc)
         return None
     finally:
         cur.close()
@@ -74,7 +78,8 @@ def role_exists(cfg: Config, role_name: str, conn=None) -> bool:
             (role_name,),
         )
         return cur.fetchone() is not None
-    except Exception:
+    except psycopg2.Error as exc:
+        logger.warning("role_exists(%s) failed: %s", role_name, exc)
         return False
     finally:
         cur.close()
@@ -105,9 +110,9 @@ def terminate_connections(cfg: Config, dbname: str, conn=None) -> int:
                     "WHERE datname = %s AND pid <> pg_backend_pid();",
                     (dbname,),
                 )
-            except Exception:
+            except psycopg2.Error as exc:
                 # best-effort; some backends may refuse
-                pass
+                logger.warning("pg_terminate_backend failed for %s: %s", dbname, exc)
             finally:
                 cur2.close()
         return count

@@ -117,7 +117,7 @@ class JobManager:
     def _run(self, job: RestoreJob, cfg: Config, sem: threading.Semaphore) -> None:
         try:
             self._pipeline(job, cfg)
-        except Exception as exc:  # noqa: BLE001 — job boundary
+        except Exception as exc:
             logger.exception("Restore job %s crashed", job.id)
             job.log(f"ERROR: {exc}")
             job.set_status("failed", {"ok": False, "error": str(exc)})
@@ -125,7 +125,7 @@ class JobManager:
             sem.release()
 
     @staticmethod
-    def _audit(job: "RestoreJob", event: str, **fields) -> None:
+    def _audit(job: RestoreJob, event: str, **fields) -> None:
         """Structured audit event — basename-only, never raise."""
         try:
             payload = {
@@ -138,10 +138,10 @@ class JobManager:
             }
             payload.update(fields)
             _audit_logger.info(json.dumps(payload, ensure_ascii=False))
-        except Exception:  # noqa: BLE001 — never break a restore for audit failures
-            pass
+        except Exception as exc:  # noqa: BLE001 — never break a restore for audit failures
+            logger.warning("audit log write failed: %s", exc)
 
-    def _pipeline(self, job: "RestoreJob", cfg: Config) -> None:
+    def _pipeline(self, job: RestoreJob, cfg: Config) -> None:
         dbname = job.dbname
         job.log(f"Job {job.id}: restore {dbname} from backup '{job.backup_name}'")
         try:
@@ -187,7 +187,7 @@ class JobManager:
                 job.log("Database created")
             finally:
                 conn.close()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("Restore pre-step failed for %s", dbname)
             job.log(f"ERROR: {exc}")
             job.set_status(
@@ -207,7 +207,7 @@ class JobManager:
         job.log("Running pg_restore...")
         try:
             ret, out, err = run_pg_restore(cfg, abs_backup, dbname)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.exception("pg_restore failed for %s", dbname)
             job.log(f"ERROR: {exc}")
             job.set_status(

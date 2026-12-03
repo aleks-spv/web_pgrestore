@@ -10,7 +10,7 @@ from flask import Flask
 from .config import ROOT, Config
 from .security import enforce_open_mode_guard, register_security
 
-__all__ = ["create_app", "ROOT"]
+__all__ = ["ROOT", "create_app"]
 
 
 def _setup_logging(app: Flask) -> None:
@@ -31,8 +31,8 @@ def _setup_logging(app: Flask) -> None:
         audit_logger.setLevel(logging.INFO)
         audit_logger.addHandler(handler)
         audit_logger.propagate = False
-    except Exception:
-        app.logger.warning("Audit logger unavailable")
+    except OSError as exc:  # audit log is optional: a read-only cwd must not stop the app
+        app.logger.warning("Audit logger unavailable: %s", exc)
 
 
 def create_app(config: Config | None = None) -> Flask:
@@ -51,10 +51,10 @@ def create_app(config: Config | None = None) -> Flask:
     _setup_logging(app)
     register_security(app)
 
+    from .routes.api import api_bp
     from .routes.auth import auth_bp
     from .routes.health import health_bp
     from .routes.pages import pages_bp
-    from .routes.api import api_bp
     from .routes.restore_routes import restore_bp
 
     app.register_blueprint(auth_bp)
