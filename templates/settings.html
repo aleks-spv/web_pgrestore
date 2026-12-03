@@ -1,32 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Настройки — PostgreSQL 1C Safe Restore{% endblock %}
+{% block nav %}<a href="/">К восстановлению</a><a href="#audit-log-anchor">Журнал audit</a><a href="#pgagent-log-anchor">Журнал заданий</a><a href="/logout">Выйти</a>{% endblock %}
 {% block extra_style %}
 <style>
-  .sub { text-align: center; color: var(--pico-muted-foreground); font-size: .9rem; margin-bottom: 1.2rem; }
-  section { margin-bottom: 1.4rem; }
-  section h2 { border-bottom: 1px solid var(--pico-card-border-color); padding-bottom: .35rem; }
-  .envpath { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; margin-top: .6rem; }
-  .audit-section { margin-top: 2rem; }
-  .audit-table { width: 100%; font-size: .82rem; margin-top: .5rem; }
-  .audit-empty { text-align: center; color: var(--pico-muted-foreground); padding: 1rem; font-size: .9rem; }
-  .audit-filters { display: flex; gap: .5rem; margin-bottom: .5rem; align-items: center; flex-wrap: wrap; }
-  .audit-filters select, .audit-filters input { width: auto; font-size: .8rem; }
-  .audit-filters .combo { min-width: 18rem; max-width: 26rem; }
-  .audit-filters .limit { width: 5.5rem; }
-  .check-label { font-weight: 400; display: block; margin-top: .25rem; }
+  .sub { color: var(--pico-muted-foreground); font-size: .82rem; margin-bottom: .9rem; }
+  section { margin-bottom: 1rem; }
+  section h2 { border-bottom: 1px solid var(--pico-card-border-color); padding-bottom: .3rem; }
+  .envpath { font-family: ui-monospace, Consolas, monospace; font-size: .78rem; margin-top: .5rem; }
+  .audit-section { margin-top: 1.4rem; }
+  .audit-table { width: 100%; font-size: .78rem; margin-top: .4rem; }
+  .audit-empty { color: var(--pico-muted-foreground); padding: .7rem; font-size: .82rem; }
+  .audit-filters { display: flex; gap: .4rem; margin-bottom: .4rem; align-items: center; flex-wrap: wrap; }
+  .audit-filters select, .audit-filters input { width: auto; font-size: .78rem; }
+  .audit-filters .combo { min-width: 14rem; max-width: 20rem; }
+  .audit-filters .limit { width: 4.5rem; }
+  .check-label { font-weight: 400; display: block; margin-top: .2rem; }
   .nowrap { white-space: nowrap; }
-  .output-cell { max-width: 30rem; max-height: 7rem; overflow: hidden; word-break: break-word;
-                 white-space: pre-wrap; cursor: pointer; }
+  .output-cell { max-width: 24rem; max-height: 5rem; overflow: hidden; word-break: break-word;
+                 overflow-wrap: anywhere; white-space: pre-wrap; cursor: pointer; }
   .output-cell.open { max-height: none; overflow: visible; }
+  /* на узком экране nowrap-колонки (время/длительность) иначе растягивают таблицу */
+  @media (max-width: 700px) { .nowrap { white-space: normal; } }
 </style>
 {% endblock %}
 {% block content %}
-<div class="toolbar">
-  <a href="/">← К восстановлению</a>
-  <a href="#audit-log-anchor">Журнал audit</a>
-  <a href="#pgagent-log-anchor">Журнал заданий</a>
-  <a href="/logout">Выйти</a>
-</div>
 <h1>Настройки</h1>
 <div class="sub">Управление конфигурацией через <code>.env</code></div>
 

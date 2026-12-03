@@ -38,12 +38,12 @@ pages_bp = Blueprint("pages", __name__)
 # request used to rotate the CSRF token of an already-open form and burn a
 # slot in the /login rate limit.
 _FAVICON_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<rect width="64" height="64" rx="14" fill="#2f6feb"/>'
-    '<path d="M32 16c9.4 0 17 7.6 17 17s-7.6 17-17 17S15 42.4 15 33" '
-    'fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'
-    '<circle cx="32" cy="33" r="6" fill="#fff"/>'
-    "</svg>"
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    '<rect width="32" height="32" rx="8" fill="#2f6feb"/>'
+    '<ellipse cx="16" cy="11" rx="8" ry="3.5" fill="none" stroke="#fff" stroke-width="2"/>'
+    '<path d="M8 11v10c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V11" fill="none" stroke="#fff" stroke-width="2"/>'
+    '<path d="M8 16c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5" fill="none" stroke="#fff" stroke-width="1.6" '
+    'opacity=".65"/></svg>'
 )
 
 

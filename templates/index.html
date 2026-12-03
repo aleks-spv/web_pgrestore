@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}PostgreSQL 1C Safe Restore{% endblock %}
+{% block nav %}<a href="/settings">Настройки</a><a href="/logout">Выйти</a>{% endblock %}
 {% block extra_style %}
 <style>
   /* форма слева, живой журнал справа; на узком экране — стопкой */
@@ -8,14 +9,6 @@
 </style>
 {% endblock %}
 {% block content %}
-
-<div class="toolbar">
-  <h1>PostgreSQL 1C Safe Restore</h1>
-  <span>
-    <a href="/settings">Настройки</a> ·
-    <a href="/logout">Выйти</a>
-  </span>
-</div>
 
 {% if auth_disabled_banner %}
 <div class="banner">⚠️ Авторизация выключена. Приложение доступно без логина — включите AUTH_USER/AUTH_PASS в Настройках, если порт виден из сети.</div>
