@@ -19,7 +19,8 @@
     --pico-form-element-spacing-vertical: .5rem;
     --pico-form-element-spacing-horizontal: .8rem;
   }
-  main.container { max-width: 62rem; }
+  /* min-height + flex, чтобы футер встал в самый низ страницы, а не сразу под контентом */
+  main.container { max-width: 62rem; display: flex; flex-direction: column; min-height: 100vh; }
   /* sticky-шапка перекрывает якоря, поэтому у целей перехода нужен отступ сверху */
   main [id] { scroll-margin-top: 3.2rem; }
   /* длинные имена БД, пути бэкапов и вывод pg_restore не должны рвать сетку */
@@ -76,7 +77,8 @@
                  font-size: .7rem; border: 1px solid var(--pico-card-border-color); flex: none; }
   .steps li.done .n { background: #14342a; border-color: #2c5c48; color: #6fce9f; }
   .steps li.done { color: var(--pico-color); }
-  .foot { font-size: .74rem; color: var(--pico-muted-foreground); margin-top: 1.4rem; }
+  .foot { font-size: .74rem; color: var(--pico-primary); text-align: center;
+          margin-top: auto; padding-top: 1.2rem; }
 </style>
 {% block extra_style %}{% endblock %}
 </head>

@@ -2,7 +2,8 @@
 {% block title %}PostgreSQL 1C Safe Restore — Login{% endblock %}
 {% block extra_style %}
 <style>
-  .login-wrap { display: grid; place-items: center; min-height: 100vh; }
+  /* flex:1 вместо min-height:100vh, иначе футер уехал бы на вторую экранную высоту */
+  .login-wrap { display: grid; place-items: center; flex: 1; }
   .card { max-width: 340px; }
 </style>
 {% endblock %}
