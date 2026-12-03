@@ -123,13 +123,19 @@ def _audit_log_path() -> Path:
 @pages_bp.get("/api/audit-log")
 def audit_log_view():
     """Read-only API: returns parsed audit log entries (used by /settings)."""
+    try:
+        limit = int(request.args.get("limit") or 50)
+    except ValueError:
+        limit = 50
+    limit = max(1, min(limit, 1000))
+
     log_path = _audit_log_path()
     try:
         with log_path.open(encoding="utf-8") as fh:
             entries = [_parse_audit_line(l) for l in fh.readlines()]
     except OSError:
         entries = []
-    return jsonify({"entries": entries})
+    return jsonify({"entries": entries[-limit:], "limit": limit})
 
 
 # pgAgent's step log carries only a step id; the UI wants the human names of
