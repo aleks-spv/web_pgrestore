@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PostgreSQL 1C Safe Restore{% endblock %}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css"
+      integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous">
+<style>
+  :root {
+    --pico-font-family: "Segoe UI", system-ui, sans-serif;
+    --pico-border-radius: 10px;
+    --pico-form-element-spacing-vertical: .65rem;
+    --pico-form-element-spacing-horizontal: .9rem;
+  }
+  main.container { max-width: 72rem; }
+  /* author rules beat the UA [hidden] rule, so the pill would show up empty */
+  [hidden] { display: none !important; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+            flex-wrap: wrap; margin-bottom: 1rem; }
+  .toolbar h1 { font-size: 1.1rem; margin: 0; }
+  .toolbar a { font-size: .85rem; }
+  .card { background: var(--pico-card-background-color); border: 1px solid var(--pico-card-border-color);
+          border-radius: var(--pico-border-radius); padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .card h2, section h2 { font-size: 1rem; margin-bottom: .7rem; }
+  .badge, .status-pill { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem;
+          padding: .15rem .6rem; border-radius: 999px; border: 1px solid var(--pico-card-border-color); }
+  .badge.info, .status-pill.ok { color: #6fce9f; border-color: #2c5c48; background: #141d18; }
+  .badge.warn, .status-pill.run { color: #f0b45c; border-color: #4a3b21; background: #211c13; }
+  .badge.danger, .status-pill.fail { color: #e2656b; border-color: #432224; background: #211516; }
+  .badge.muted { color: var(--pico-muted-foreground); }
+  .banner, .alert { border: 1px solid var(--pico-card-border-color); border-radius: var(--pico-border-radius);
+          padding: .7rem 1rem; margin-bottom: 1rem; font-size: .88rem; }
+  .alert.err, .banner { color: #e2656b; border-color: #432224; background: #211516; }
+  .alert.ok { color: #6fce9f; border-color: #2c5c48; background: #141d18; }
+  .alert.warn { color: #f0b45c; border-color: #4a3b21; background: #211c13; }
+  .hint { font-size: .8rem; color: var(--pico-muted-foreground); margin-bottom: .6rem; }
+  .hint.warn { color: #e2656b; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: .5rem 1rem; align-items: center; margin-bottom: .5rem; }
+  .row label { font-weight: 600; font-size: .85rem; }
+  .row label small { display: block; font-weight: 400; color: var(--pico-muted-foreground); font-size: .75rem; }
+  .actions { display: flex; gap: .8rem; align-items: center; margin-top: 1rem; }
+  .ghost { display: inline-block; font-size: .85rem; padding: .45rem .9rem; border-radius: var(--pico-border-radius);
+           border: 1px solid var(--pico-card-border-color); color: var(--pico-color); text-decoration: none; }
+  .log { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; line-height: 1.45;
+         white-space: pre-wrap; max-height: 460px; overflow: auto; margin: 0; }
+  .log.error { color: #e2656b; }
+  .log.success { color: #6fce9f; }
+  .log.running { color: #f0b45c; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor;
+             border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite;
+             vertical-align: -2px; margin-right: .35rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .steps { list-style: none; margin: 0 0 .8rem; padding: 0; }
+  .steps li { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; font-size: .85rem;
+              color: var(--pico-muted-foreground); }
+  .steps li .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+                 font-size: .7rem; border: 1px solid var(--pico-card-border-color); }
+  .steps li.done .n { background: #14342a; border-color: #2c5c48; color: #6fce9f; }
+  .steps li.done { color: var(--pico-color); }
+</style>
+{% block extra_style %}{% endblock %}
+</head>
+<body>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
