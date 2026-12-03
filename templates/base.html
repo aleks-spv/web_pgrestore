@@ -76,6 +76,7 @@
                  font-size: .7rem; border: 1px solid var(--pico-card-border-color); flex: none; }
   .steps li.done .n { background: #14342a; border-color: #2c5c48; color: #6fce9f; }
   .steps li.done { color: var(--pico-color); }
+  .foot { font-size: .74rem; color: var(--pico-muted-foreground); margin-top: 1.4rem; }
 </style>
 {% block extra_style %}{% endblock %}
 </head>
@@ -94,6 +95,7 @@
     <nav>{% block nav %}{% endblock %}</nav>
   </header>
   {% block content %}{% endblock %}
+  <footer class="foot">© Tengaro</footer>
 </main>
 </body>
 </html>
