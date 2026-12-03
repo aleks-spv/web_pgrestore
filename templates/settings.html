@@ -54,32 +54,32 @@
   @media (max-width: 700px) { .nowrap { white-space: normal; } }
 </style>
 {% endblock %}
-{% block content %}
+{%- block content %}
 <h1>Настройки</h1>
 <div class="sub">Управление конфигурацией через <code>.env</code></div>
 
 <div class="card">
-  {% if auth_disabled_banner %}
+  {%- if auth_disabled_banner %}
   <div class="alert warn">⚠️ Авторизация выключена (AUTH_USER/AUTH_PASS пустые). Любой, кто достучится до порта, сможет редактировать настройки и восстанавливать базы.</div>
-  {% endif %}
-  {% if error %}
+  {%- endif %}
+  {%- if error %}
   <div class="alert err">{{ error }}</div>
-  {% endif %}
-  {% if saved %}
+  {%- endif %}
+  {%- if saved %}
   <div class="alert ok">✅ Сохранено в <code>.env</code>. Изменения: {{ changed | join(', ') }}. Часть параметров (хост/порт/прокси) применится после перезапуска сервиса.</div>
-  {% endif %}
+  {%- endif %}
 
   <form method="post" action="/settings">
     <input type="hidden" name="_csrf" value="{{ csrf_token }}">
 
     <section>
       <h2>PostgreSQL</h2>
-      {% for key in ['PGHOST','PGPORT','PGUSER','PGPASSWORD','PGPRO_BIN_DIR'] %}
-      {% set v = view[key] %}
+      {%- for key in ['PGHOST','PGPORT','PGUSER','PGPASSWORD','PGPRO_BIN_DIR'] %}
+      {%- set v = view[key] %}
       <div class="row">
         <label for="f_{{ key }}">{{ key }}{% if key == 'PGPASSWORD' %} <small>пароль БД</small>{% elif key == 'PGPRO_BIN_DIR' %} <small>каталог pg_restore</small>{% endif %}</label>
         <div>
-          {% if v.is_secret %}
+          {%- if v.is_secret %}
           <input id="f_{{ key }}" name="{{ key }}" type="password" autocomplete="new-password"
                  placeholder="{% if v.set %}•••••••• (не менять){% else %}не задан{% endif %}">
           <input type="hidden" name="_{{ key }}_keep" value="1" id="keep_{{ key }}">
@@ -88,33 +88,33 @@
             <input type="checkbox" id="chk_{{ key }}" data-keep="keep_{{ key }}" data-field="f_{{ key }}">
             не менять (текущее значение сохранится)
           </label>
-          {% else %}
+          {%- else %}
           <input id="f_{{ key }}" name="{{ key }}" type="{% if v.is_int %}number{% else %}text{% endif %}" value="{{ v.value }}">
-          {% endif %}
+          {%- endif %}
         </div>
       </div>
-      {% endfor %}
+      {%- endfor %}
     </section>
 
     <section>
       <h2>Бэкапы</h2>
-      {% for key in ['BACKUP_ROOT','DEFAULT_OWNER'] %}
-      {% set v = view[key] %}
+      {%- for key in ['BACKUP_ROOT','DEFAULT_OWNER'] %}
+      {%- set v = view[key] %}
       <div class="row">
         <label for="f_{{ key }}">{{ key }}</label>
         <div><input id="f_{{ key }}" name="{{ key }}" type="text" value="{{ v.value }}"></div>
       </div>
-      {% endfor %}
+      {%- endfor %}
     </section>
 
     <section>
       <h2>Авторизация</h2>
-      {% for key in ['AUTH_USER','AUTH_PASS'] %}
-      {% set v = view[key] %}
+      {%- for key in ['AUTH_USER','AUTH_PASS'] %}
+      {%- set v = view[key] %}
       <div class="row">
         <label for="f_{{ key }}">{{ key }}</label>
         <div>
-          {% if v.is_secret %}
+          {%- if v.is_secret %}
           <input id="f_{{ key }}" name="{{ key }}" type="password" autocomplete="new-password"
                  placeholder="{% if v.set %}•••••••• (не менять){% else %}пусто = auth выкл{% endif %}">
           <input type="hidden" name="_{{ key }}_keep" value="1" id="keep_{{ key }}">
@@ -123,12 +123,12 @@
             не менять
           </label>
           <div class="hint">Очистка: снимите галку, удалите текст и введите <code>{{ secret_clear }}</code></div>
-          {% else %}
+          {%- else %}
           <input id="f_{{ key }}" name="{{ key }}" type="text" value="{{ v.value }}">
-          {% endif %}
+          {%- endif %}
         </div>
       </div>
-      {% endfor %}
+      {%- endfor %}
       <div class="row">
         <label for="f_FLASK_SECRET_KEY">FLASK_SECRET_KEY <small>секрет сессий</small></label>
         <div>
@@ -146,16 +146,16 @@
 
     <section>
       <h2>Сервер и лимиты</h2>
-      {% for key in ['APP_HOST','APP_PORT','SUBPROCESS_TIMEOUT','PGPRO_PARALLEL','MAX_CONCURRENT_RESTORES'] %}
-      {% set v = view[key] %}
+      {%- for key in ['APP_HOST','APP_PORT','SUBPROCESS_TIMEOUT','PGPRO_PARALLEL','MAX_CONCURRENT_RESTORES'] %}
+      {%- set v = view[key] %}
       <div class="row">
         <label for="f_{{ key }}">{{ key }}{% if key == 'SUBPROCESS_TIMEOUT' %} <small>сек, 0 = без лимита</small>{% elif key == 'MAX_CONCURRENT_RESTORES' %} <small>параллельных restore</small>{% endif %}</label>
         <div><input id="f_{{ key }}" name="{{ key }}" type="{% if v.is_int %}number{% else %}text{% endif %}" value="{{ v.value }}"></div>
       </div>
-      {% endfor %}
+      {%- endfor %}
 
-      {% for key in ['TRUST_PROXY','ALLOW_UNAUTHENTICATED','SESSION_COOKIE_SECURE'] %}
-      {% set v = view[key] %}
+      {%- for key in ['TRUST_PROXY','ALLOW_UNAUTHENTICATED','SESSION_COOKIE_SECURE'] %}
+      {%- set v = view[key] %}
       <div class="row">
         <label for="f_{{ key }}">{{ key }}
           <small>{% if key == 'TRUST_PROXY' %}доверять X-Forwarded-* (только за nginx){% elif key == 'ALLOW_UNAUTHENTICATED' %}явно разрешить запуск без auth вне loopback{% else %}Secure cookie за HTTPS{% endif %}</small>
@@ -167,7 +167,7 @@
           </select>
         </div>
       </div>
-      {% endfor %}
+      {%- endfor %}
     </section>
 
     <div class="actions">

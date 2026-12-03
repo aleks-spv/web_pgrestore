@@ -11,9 +11,9 @@
 <div class="login-wrap">
   <div class="card">
     <h1>Вход</h1>
-    {% if error %}
+    {%- if error %}
     <div class="alert err">{{ error }}</div>
-    {% endif %}
+    {%- endif %}
     <form method="post" action="/login">
       <input type="hidden" name="_csrf" value="{{ csrf_token }}">
       <label for="username">Логин</label>
