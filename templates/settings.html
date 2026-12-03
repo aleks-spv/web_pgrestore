@@ -11,7 +11,7 @@
   .audit-table { width: 100%; font-size: .8rem; margin-top: .45rem; table-layout: fixed; }
   /* узкий экран: таблица не должна крошить колонки — пусть скроллится */
   .table-scroll { overflow-x: auto; }
-  .audit-table { min-width: 46rem; }
+  .audit-table { min-width: 56rem; }
   .audit-table th, .audit-table td { vertical-align: top; padding: .35rem .5rem; }
   .audit-empty { color: var(--pico-muted-foreground); padding: .8rem; font-size: .84rem; }
   .audit-filters { display: flex; gap: .45rem; margin-bottom: .45rem; align-items: center; flex-wrap: wrap; }
@@ -20,15 +20,15 @@
   .audit-filters .limit { width: 5rem; }
   .check-label { font-weight: 400; display: block; margin-top: .25rem; }
   .nowrap { white-space: nowrap; }
-  /* фиксированные ширины колонок: иначе IP/Бэкап переносятся как попало */
-  #audit-log-anchor th:nth-child(1) { width: 15% }
-  #audit-log-anchor th:nth-child(2) { width: 7% }
-  #audit-log-anchor th:nth-child(3) { width: 13% }
+  /* фиксированные ширины колонок: иначе IP/Бэкап/Уровень переносятся как попало */
+  #audit-log-anchor th:nth-child(1) { width: 14% }
+  #audit-log-anchor th:nth-child(2) { width: 10% }
+  #audit-log-anchor th:nth-child(3) { width: 12% }
   #audit-log-anchor th:nth-child(4) { width: 10% }
   #audit-log-anchor th:nth-child(5) { width: 9% }
-  #audit-log-anchor th:nth-child(6) { width: 18% }
+  #audit-log-anchor th:nth-child(6) { width: 15% }
   #audit-log-anchor th:nth-child(7) { width: 11% }
-  #audit-log-anchor th:nth-child(8) { width: 8% }
+  #audit-log-anchor th:nth-child(8) { width: 10% }
   #audit-log-anchor th:nth-child(9) { width: 9% }
   #pgagent-log-anchor th:nth-child(1) { width: 26% }
   #pgagent-log-anchor th:nth-child(2) { width: 14% }
@@ -38,9 +38,15 @@
   /* одна строка на запись; клик по строке — полный вывод подсвеченным блоком */
   tr.ev { cursor: pointer; }
   tr.ev .preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .78rem; }
-  tr.detail td { background: #10141a; }
+  tr.detail td { background: #10141a; text-align: right; }
+  .copy { display: inline-flex; align-items: center; gap: .3rem; width: auto; margin-bottom: .35rem;
+          font-size: .74rem; padding: .2rem .5rem; border: 1px solid var(--pico-card-border-color);
+          border-radius: 6px; background: var(--pico-card-background-color); color: var(--pico-color);
+          cursor: pointer; }
+  .copy svg { width: 13px; height: 13px; flex: none; }
+  .copy.copied { color: #6fce9f; border-color: #2c5c48; }
   tr.detail .out { margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: .8rem;
-                   line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+                   line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
                    max-height: 16rem; overflow: auto; padding: .55rem .7rem;
                    border-left: 3px solid var(--pico-primary); }
   tr.detail .out .hl { color: #e2656b; font-weight: 600; }
@@ -352,6 +358,9 @@
 
     // Highlight the noisy part of pg_dump/pg_restore output: only ERROR/WARNING lines.
     const hl = (s) => s.replace(/(ERROR|WARNING|FATAL|FAILED)[^\n]*/g, (m) => '<span class="hl">' + m + '</span>');
+    const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+      '<path d="M15 4H6a2 2 0 0 0-2 2v9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 
     const render = () => {
       const combo = document.getElementById('pj-filter-combo').value;
@@ -373,9 +382,11 @@
           '<td class="nowrap">' + esc2(fmtDur(e.duration)) + '</td>' +
           '<td class="preview">' + esc2(first) + '</td>' +
         '</tr>' +
-        '<tr class="detail" hidden><td colspan="5"><pre class="out">' +
-          (hl(esc2(e.output)) || 'нет вывода') +
-        '</pre></td></tr>';
+        '<tr class="detail" hidden><td colspan="5">' +
+          '<button class="copy" type="button" title="Скопировать вывод" aria-label="Скопировать вывод">' +
+            ICON + 'копировать</button>' +
+          '<pre class="out">' + (hl(esc2(e.output)) || 'нет вывода') + '</pre>' +
+        '</td></tr>';
       }).join('');
     };
 
@@ -403,6 +414,26 @@
 
     // Клик (или Enter/Space) по строке — развернуть/свернуть вывод.
     // Делегирование: rows перерисовываются, слушатель остаётся на таблице.
+    // Clipboard API требует secure context; на plain http (внутренний хост) — запасной путь через textarea.
+    const copyOut = (btn) => {
+      const text = btn.closest('td').querySelector('.out').textContent;
+      const flash = () => {
+        btn.classList.add('copied');
+        btn.title = 'Скопировано';
+        window.setTimeout(() => { btn.classList.remove('copied'); btn.title = 'Скопировать вывод'; }, 1200);
+      };
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) { flash(); } else { btn.title = 'Не удалось скопировать'; }
+      };
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(flash).catch(fallback); } else { fallback(); }
+    };
+
     const toggleRow = (tr) => {
       const detail = tr.nextElementSibling;
       if (!detail || !detail.classList.contains('detail')) return;
@@ -412,6 +443,8 @@
       tr.title = open ? 'Клик — свернуть вывод' : 'Клик — развернуть вывод';
     };
     tbl.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.copy');
+      if (btn) { copyOut(btn); return; }
       const tr = ev.target.closest('tr.ev');
       if (tr) toggleRow(tr);
     });

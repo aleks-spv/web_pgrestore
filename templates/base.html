@@ -39,7 +39,8 @@
           border-radius: var(--pico-border-radius); padding: 1rem 1.2rem; margin-bottom: .9rem; }
   h1, .card h2, section h2 { font-size: 1rem; margin: 0 0 .55rem; }
   .badge, .status-pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem;
-          padding: .12rem .55rem; border-radius: 999px; border: 1px solid var(--pico-card-border-color); }
+          padding: .12rem .55rem; border-radius: 999px; border: 1px solid var(--pico-card-border-color);
+          white-space: nowrap; }
   .badge.info, .status-pill.ok { color: #6fce9f; border-color: #2c5c48; background: #141d18; }
   .badge.warn, .status-pill.run { color: #f0b45c; border-color: #4a3b21; background: #211c13; }
   .badge.danger, .status-pill.fail { color: #e2656b; border-color: #432224; background: #211516; }
@@ -55,6 +56,8 @@
   .row label { font-weight: 600; font-size: .85rem; }
   .row label small { display: block; font-weight: 400; color: var(--pico-muted-foreground); font-size: .76rem; }
   .actions { display: flex; gap: .7rem; align-items: center; margin-top: .9rem; }
+  /* Pico даёт button[type=submit] width:100% — рядом с .ghost выходит гигантская кнопка */
+  .actions button, .actions .ghost { width: auto; font-size: .84rem; padding: .4rem .9rem; }
   .ghost { display: inline-block; font-size: .84rem; padding: .4rem .8rem; border-radius: var(--pico-border-radius);
            border: 1px solid var(--pico-card-border-color); color: var(--pico-color); text-decoration: none; }
   .log { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; line-height: 1.45;
